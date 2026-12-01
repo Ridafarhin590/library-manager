@@ -1,0 +1,22 @@
+# Automated tests: in-memory H2 in PostgreSQL mode, the same Flyway migrations as production.
+# No real password exists here; the in-memory database has none.
+spring:
+  datasource:
+    url: jdbc:h2:mem:library;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    # Flyway still builds the real schema here. Hibernate's column-type check is left to dev/prod, where it runs
+    # against real PostgreSQL types; H2 reports some types (timestamps with time zone) under different names.
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        # Lets tests count SQL statements (see NPlusOneTest).
+        generate_statistics: true
+
+logging:
+  level:
+    com.library.manager: DEBUG
+    org.hibernate.stat: WARN
