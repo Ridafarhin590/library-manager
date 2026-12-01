@@ -3,12 +3,16 @@ package com.library.manager.controller;
 import com.library.manager.dto.request.CreateMemberRequest;
 import com.library.manager.dto.request.PatchMemberRequest;
 import com.library.manager.dto.request.UpdateMemberRequest;
+import com.library.manager.dto.response.LoanResponse;
 import com.library.manager.dto.response.MemberResponse;
 import com.library.manager.dto.response.PageResponse;
+import com.library.manager.entity.LoanStatus;
+import com.library.manager.service.LoanService;
 import com.library.manager.service.MemberService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -30,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class MemberController {
 
     private final MemberService memberService;
+    private final LoanService loanService;
 
     @PostMapping
     public ResponseEntity<MemberResponse> create(@Valid @RequestBody CreateMemberRequest request) {
@@ -63,4 +69,15 @@ public class MemberController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * GET /api/v1/members/7/loans?status=ISSUED  -> books the member holds now
+     * GET /api/v1/members/7/loans                 -> full loan history
+     */
+    @GetMapping("/{id}/loans")
+    public PageResponse<LoanResponse> getLoans(
+            @PathVariable Long id,
+            @RequestParam(required = false) LoanStatus status,
+            @PageableDefault(size = 20, sort = "issueDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        return loanService.getMemberLoans(id, status, pageable);
+    }
 }
