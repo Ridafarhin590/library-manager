@@ -64,7 +64,9 @@ public class LoanService {
                 .orElseThrow(() -> new ResourceNotFoundException("Book", request.bookId()));
 
         ensureNotAlreadyBorrowed(member, book);              // rule 4
-        ensureBelowLoanLimit(member);                        // rule 1
+        ensureBelowLoanLimit(member);      
+        
+        // rule 1
         ensureCopyAvailable(book);                           // rule 2
 
         book.decrementAvailableCopies();                     // rule 6

@@ -2,9 +2,9 @@
 # No real password exists here; the in-memory database has none.
 spring:
   datasource:
-    url: jdbc:h2:mem:library;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
-    username: sa
-    password: library123
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: test123
 
   jpa:
     # Flyway still builds the real schema here. Hibernate's column-type check is left to dev/prod, where it runs

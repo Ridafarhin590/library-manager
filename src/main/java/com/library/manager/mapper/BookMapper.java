@@ -17,7 +17,8 @@ public class BookMapper {
 
     /** Must be called inside a transaction: it reads the LAZY categories (batched, see Book.categories). */
     public BookResponse toResponse(Book book) {
-        List<CategoryResponse> categories = book.getCategories().stream()
+        List<CategoryResponse> categories = book.getCategories().
+        stream()
                 .map(categoryMapper::toResponse)
                 .sorted(Comparator.comparing(CategoryResponse::name))
                 .toList();

@@ -34,36 +34,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class MemberController {
 
-    private final MemberService memberService;
-    private final LoanService loanService;
+    private final MemberService memberService; //member related operations
+    private final LoanService loanService;  //member loan history
 
-    @PostMapping
+    @PostMapping //create member
     public ResponseEntity<MemberResponse> create(@Valid @RequestBody CreateMemberRequest request) {
         MemberResponse created = memberService.create(request);
         return ResponseEntity.created(LocationHeader.forId(created.id())).body(created);
     }
 
-    @GetMapping
+    @GetMapping  //Get all member
     public PageResponse<MemberResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return memberService.getAll(pageable);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}")  //Get member by id
     public MemberResponse getById(@PathVariable Long id) {
         return memberService.getById(id);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}")  //Update member using put
     public MemberResponse update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
         return memberService.update(id, request);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}")  //Partial update using patch
     public MemberResponse patch(@PathVariable Long id, @Valid @RequestBody PatchMemberRequest request) {
         return memberService.patch(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}")  //delete member
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         memberService.delete(id);
         return ResponseEntity.noContent().build();
@@ -73,7 +73,7 @@ public class MemberController {
      * GET /api/v1/members/7/loans?status=ISSUED  -> books the member holds now
      * GET /api/v1/members/7/loans                 -> full loan history
      */
-    @GetMapping("/{id}/loans")
+    @GetMapping("/{id}/loans")  //get member loan history
     public PageResponse<LoanResponse> getLoans(
             @PathVariable Long id,
             @RequestParam(required = false) LoanStatus status,

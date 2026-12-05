@@ -26,22 +26,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/loans")
 @RequiredArgsConstructor
+
 public class LoanController {
 
     private final LoanService loanService;
 
-    @PostMapping
+    @PostMapping  //issue a book
     public ResponseEntity<LoanResponse> issue(@Valid @RequestBody IssueBookRequest request) {
         LoanResponse loan = loanService.issueBook(request);
         return ResponseEntity.created(LocationHeader.forId(loan.id())).body(loan);
     }
 
-    @PostMapping("/{id}/return")
+    @PostMapping("/{id}/return")  //return a book
     public LoanResponse returnBook(@PathVariable Long id) {
         return loanService.returnBook(id);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}")  //get loan by id
     public LoanResponse getById(@PathVariable Long id) {
         return loanService.getById(id);
     }

@@ -2,12 +2,15 @@ package com.library.manager;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class LibraryManagerApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(LibraryManagerApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(LibraryManagerApplication.class, args);
+    }
 }
+
+

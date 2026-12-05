@@ -26,3 +26,5 @@ public class Category extends BaseEntity {
     @ManyToMany(mappedBy = "categories", fetch = FetchType.LAZY)
     private Set<Book> books = new HashSet<>();
 }
+
+  

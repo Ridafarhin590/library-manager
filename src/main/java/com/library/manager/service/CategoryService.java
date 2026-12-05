@@ -40,8 +40,8 @@ public class CategoryService {
         log.info("Category created: categoryId={}", saved.getId());
         return categoryMapper.toResponse(saved);
     }
-
-    public PageResponse<CategoryResponse> getAll(Pageable pageable) {
+ 
+    public PageResponse<CategoryResponse> getAll(Pageable pageable) { //All Categories Retrieve
         SortGuard.requireAllowed(pageable, SORTABLE_FIELDS);
         return PageResponse.from(categoryRepository.findAllByDeletedFalse(pageable).map(categoryMapper::toResponse));
     }

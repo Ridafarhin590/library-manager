@@ -2,9 +2,9 @@
 # The password is never written in this file: export DB_PASSWORD before starting the app.
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/library}
-    username: ${DB_USERNAME:library}
-    password: library123
+    url: jdbc:postgresql://localhost:5432/postgres 
+    username: postgres
+    password: Rkdf2602
 
 logging:
   level:

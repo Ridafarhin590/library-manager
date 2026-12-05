@@ -19,6 +19,8 @@ import java.util.Set;
 @Table(name = "books")
 @Getter
 @Setter
+
+
 @NoArgsConstructor
 public class Book extends BaseEntity {
 
@@ -56,6 +58,8 @@ public class Book extends BaseEntity {
         return totalCopies - availableCopies;
     }
 
+
+    
     public void decrementAvailableCopies() {
         availableCopies--;
     }

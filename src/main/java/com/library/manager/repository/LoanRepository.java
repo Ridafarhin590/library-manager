@@ -38,3 +38,6 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
     @Query("select l from Loan l where l.id = :id")
     Optional<Loan> findByIdForUpdate(@Param("id") Long id);
 }
+
+
+

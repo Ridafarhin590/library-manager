@@ -26,10 +26,12 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             """)
     Page<Book> searchByTitleOrAuthor(@Param("query") String query, Pageable pageable);
 
+
     boolean existsByIsbn(String isbn);
 
     boolean existsByIsbnAndIdNot(String isbn, Long id);
 
+    
     /**
      * SELECT ... FOR UPDATE on the book row, so two members cannot take the last copy at the same moment.
      * No deleted filter: a return must always work. The issue flow checks isDeleted() in the service.

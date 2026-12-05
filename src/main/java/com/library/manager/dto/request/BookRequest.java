@@ -26,6 +26,8 @@ public record BookRequest(
         @Pattern(regexp = ValidationPatterns.ISBN, message = ValidationPatterns.ISBN_MESSAGE)
         String isbn,
 
+
+        
         @NotNull(message = "totalCopies is required")
         @Min(value = 1, message = "totalCopies must be at least 1")
         @Max(value = 1000, message = "totalCopies must be at most 1000")

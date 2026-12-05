@@ -41,9 +41,11 @@ public class MemberService {
         ensureEmailFree(email);
 
         Member member = new Member();
+
         member.setName(request.name().trim());
         member.setEmail(email);
-        member.setPhone(request.phone());
+        member.setPhone(request.phone()
+    );
 
         Member saved = memberRepository.save(member);
         log.info("Member created: memberId={}", saved.getId());
@@ -59,7 +61,7 @@ public class MemberService {
         return memberMapper.toResponse(findActiveMember(id));
     }
 
-    @Transactional
+    @Transactional  //update
     public MemberResponse update(Long id, UpdateMemberRequest request) {
         Member member = findActiveMember(id);
         String email = normalizeEmail(request.email());
@@ -74,7 +76,7 @@ public class MemberService {
         return memberMapper.toResponse(memberRepository.saveAndFlush(member));
     }
 
-    @Transactional
+    @Transactional  //partial update
     public MemberResponse patch(Long id, PatchMemberRequest request) {
         Member member = findActiveMember(id);
 
@@ -116,7 +118,7 @@ public class MemberService {
         }
     }
 
-    private void ensureEmailFreeForOtherMembers(String email, Long memberId) {
+    private void ensureEmailFreeForOtherMembers(String email, Long memberId) { //ensure email not exits in other member
         if (memberRepository.existsByEmailAndIdNot(email, memberId)) {
             throw duplicateEmail();
         }
