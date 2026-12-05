@@ -25,8 +25,7 @@ The application provides APIs to register members, manage books, issue and retur
 | Flyway | Database migrations |
 | Jakarta Validation | Input validation |
 | Lombok | Boilerplate reduction |
-| JUnit & Mockito | Automated testing |
-| H2 | Test database, if configured |
+
 
 ## 3. Key Features
 
