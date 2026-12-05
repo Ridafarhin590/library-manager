@@ -116,33 +116,124 @@ Controllers contain no business logic, and entities are never returned directly 
 ## 6. Project Structure
 
 ```text
+
+
 library-manager/
-├── pom.xml
-├── README.md
-└── src/
-    ├── main/
-    │   ├── java/com/library/manager/
-    │   │   ├── config/
-    │   │   ├── controller/
-    │   │   ├── dto/
-    │   │   │   ├── request/
-    │   │   │   └── response/
-    │   │   ├── entity/
-    │   │   ├── enums/
-    │   │   ├── exception/
-    │   │   ├── mapper/
-    │   │   ├── repository/
-    │   │   ├── service/
-    │   │   ├── util/
-    │   │   └── LibraryManagerApplication.java
-    │   └── resources/
-    │       ├── application.yml
-    │       ├── application-dev.yml
-    │       ├── application-test.yml
-    │       ├── application-prod.yml
-    │       └── db/migration/
-    └── test/
-        └── java/com/library/manager/
+│
+├── .github/
+├── .mvn/
+│
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/
+│   │   │       └── library/
+│   │   │           └── manager/
+│   │   │               │
+│   │   │               ├── LibraryManagerApplication.java
+│   │   │               │
+│   │   │               ├── config/
+│   │   │               │   ├── ClockConfig.java
+│   │   │               │   ├── JpaAuditingConfig.java
+│   │   │               │   └── LoanProperties.java
+│   │   │               │
+│   │   │               ├── controller/
+│   │   │               │   ├── BookController.java
+│   │   │               │   ├── CategoryController.java
+│   │   │               │   ├── LoanController.java
+│   │   │               │   ├── LocationHeader.java
+│   │   │               │   └── MemberController.java
+│   │   │               │
+│   │   │               ├── dto/
+│   │   │               │   ├── request/
+│   │   │               │   │   ├── AssignCategoriesRequest.java
+│   │   │               │   │   ├── BookRequest.java
+│   │   │               │   │   ├── CategoryRequest.java
+│   │   │               │   │   ├── CreateMemberRequest.java
+│   │   │               │   │   ├── IssueBookRequest.java
+│   │   │               │   │   ├── PatchMemberRequest.java
+│   │   │               │   │   └── UpdateMemberRequest.java
+│   │   │               │   │
+│   │   │               │   └── response/
+│   │   │               │       ├── BookResponse.java
+│   │   │               │       ├── CategoryResponse.java
+│   │   │               │       ├── LoanResponse.java
+│   │   │               │       ├── MemberResponse.java
+│   │   │               │       ├── PageResponse.java
+│   │   │               │       └── ValidationPatterns.java
+│   │   │               │
+│   │   │               ├── entity/
+│   │   │               │   ├── BaseEntity.java
+│   │   │               │   ├── Book.java
+│   │   │               │   ├── Category.java
+│   │   │               │   ├── Loan.java
+│   │   │               │   ├── LoanStatus.java
+│   │   │               │   ├── Member.java
+│   │   │               │   └── MemberStatus.java
+│   │   │               │
+│   │   │               ├── exception/
+│   │   │               │   ├── ApiError.java
+│   │   │               │   ├── ApiException.java
+│   │   │               │   ├── BusinessRuleException.java
+│   │   │               │   ├── DuplicateResourceException.java
+│   │   │               │   ├── ErrorCode.java
+│   │   │               │   ├── GlobalExceptionHandler.java
+│   │   │               │   ├── InvalidRequestException.java
+│   │   │               │   └── ResourceNotFoundException.java
+│   │   │               │
+│   │   │               ├── mapper/
+│   │   │               │   ├── BookMapper.java
+│   │   │               │   ├── CategoryMapper.java
+│   │   │               │   ├── LoanMapper.java
+│   │   │               │   └── MemberMapper.java
+│   │   │               │
+│   │   │               ├── repository/
+│   │   │               │   ├── BookRepository.java
+│   │   │               │   ├── CategoryRepository.java
+│   │   │               │   ├── LoanRepository.java
+│   │   │               │   └── MemberRepository.java
+│   │   │               │
+│   │   │               ├── service/
+│   │   │               │   ├── BookService.java
+│   │   │               │   ├── CategoryService.java
+│   │   │               │   ├── FineCalculator.java
+│   │   │               │   ├── LoanService.java
+│   │   │               │   └── MemberService.java
+│   │   │               │
+│   │   │               ├── support/
+│   │   │               │   └── MutableClock.java
+│   │   │               │
+│   │   │               └── util/
+│   │   │                   └── SortGuard.java
+│   │   │
+│   │   └── resources/
+│   │       ├── db/
+│   │       │   └── migration/
+│   │       │       ├── V1__create_members.sql
+│   │       │       ├── V2__create_books_and_categories.sql
+│   │       │       └── V3__create_loans.sql
+│   │       │
+│   │       ├── static/
+│   │       ├── templates/
+│   │       ├── application.yml
+│   │       ├── application-dev.yml
+│   │       ├── application-prod.yml
+│   │       └── application-test.yml
+│   │
+│   └── test/
+│       └── java/
+│           └── com/library/manager/
+│               └── support/
+│                   └── LibraryManagerApplicationTests.java
+│
+├── docker-compose.yml
+├── .gitattributes
+├── .gitignore
+├── HELP.md
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
+
 ```
 
 ## 7. Database Design
