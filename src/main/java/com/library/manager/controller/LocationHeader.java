@@ -15,3 +15,4 @@ final class LocationHeader {
         return ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(id).toUri();
     }
 }
+

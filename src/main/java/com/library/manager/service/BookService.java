@@ -122,7 +122,7 @@ public class BookService {
         return bookMapper.toResponse(book);
     }
 
-    private Book findActiveBook(Long id) {
+    private Book findActiveBook(Long id) { 
         return bookRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Book", id));
     }

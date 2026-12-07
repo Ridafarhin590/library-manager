@@ -26,12 +26,13 @@ public class RequestIdFilter extends OncePerRequestFilter {
     static final String MDC_KEY = "requestId";
     private static final int MAX_LENGTH = 64;
 
-    @Override
+    @Override  // Main filter method[]
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String requestId = resolveRequestId(request.getHeader(HEADER));
         MDC.put(MDC_KEY, requestId);
         response.setHeader(HEADER, requestId);
+       
         try {
             chain.doFilter(request, response);
         } finally {
@@ -39,7 +40,7 @@ public class RequestIdFilter extends OncePerRequestFilter {
         }
     }
 
-    private String resolveRequestId(String incoming) {
+    private String resolveRequestId(String incoming) {  //request Id validation
         if (StringUtils.hasText(incoming) && incoming.length() <= MAX_LENGTH && incoming.matches("[A-Za-z0-9-]+")) {
             return incoming;
         }

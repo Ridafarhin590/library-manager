@@ -22,6 +22,7 @@ public class JpaAuditingConfig {
      * There is no login in this project yet, so every change is recorded as "system".
      * When Spring Security is added, read the user name from SecurityContextHolder here.
      */
+      
     @Bean
     public AuditorAware<String> auditorProvider() {
         return () -> Optional.of(SYSTEM_USER);

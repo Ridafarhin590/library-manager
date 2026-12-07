@@ -46,5 +46,5 @@ CREATE TABLE book_categories (
     CONSTRAINT fk_book_categories_category FOREIGN KEY (category_id) REFERENCES categories (id)
 );
 
--- The primary key already indexes book_id first; this one serves "books of a category".
+-- The primary key already indexes book_id first; this one serves "books of a category". - book find through index category
 CREATE INDEX idx_book_categories_category ON book_categories (category_id);
