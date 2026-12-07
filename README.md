@@ -3,7 +3,7 @@
 
 A RESTful backend application developed using **Java 17, Spring Boot 3.3.5, Spring Data JPA, Hibernate, PostgreSQL, and Flyway**.
 
-This project is developed as an internship assignment based on the requirements provided by **Senior Ayush**. It demonstrates practical backend development, clean architecture, database management, business logic implementation, and software engineering best practices.
+This project is developed as an internship assignment based on the requirements provided by **Senior Ayush Sir**. It demonstrates practical backend development, clean architecture, database management, business logic implementation, and software engineering best practices.
 
 ## 1. Project Overview
 
@@ -382,12 +382,12 @@ mvn test
 - Maven
 - PostgreSQL
 - Git
-- IntelliJ IDEA
+- Visual Studio Code
 
 ### Clone the repository
 
 ```bash
-git clone https://github.com/<username>/library-manager.git
+git clone https://github.com/Ridafarhin590/library-manager.git
 cd library-manager
 ```
 
