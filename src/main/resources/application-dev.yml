@@ -1,13 +1,13 @@
-# Local development against the PostgreSQL started by docker-compose.yml.
-# The password is never written in this file: export DB_PASSWORD before starting the app.
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres 
+    url: jdbc:postgresql://localhost:5432/library_dev
     username: postgres
     password: Rkdf2602
+    driver-class-name: org.postgresql.Driver
 
-logging:
-  level:
-    com.library.manager: DEBUG
-    # Shows each SQL statement, which is how the N+1 problem is spotted while developing.
-    org.hibernate.SQL: DEBUG
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true

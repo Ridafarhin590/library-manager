@@ -24,11 +24,11 @@ CREATE TABLE loans (
     CONSTRAINT ck_loans_return_matches_status CHECK (
         (status = 'ISSUED' AND return_date IS NULL) OR (status = 'RETURNED' AND return_date IS NOT NULL))
 );
-
+ 
 -- Serves the hottest queries of the app:
 --   "how many books does member X hold now" (rule 1), "does X already hold book Y" (rule 4),
 --   and "books member X holds now" / loan history.
 CREATE INDEX idx_loans_member_status ON loans (member_id, status);
 
 -- Foreign keys are not indexed automatically in PostgreSQL; this one serves joins and checks by book.
-CREATE INDEX idx_loans_book ON loans (book_id);
+CREATE INDEX idx_loans_book ON loans (book_id);  --book id basis loan search

@@ -3,6 +3,7 @@ package com.library.manager.controller;
 import com.library.manager.dto.request.CreateMemberRequest;
 import com.library.manager.dto.request.PatchMemberRequest;
 import com.library.manager.dto.request.UpdateMemberRequest;
+import com.library.manager.dto.response.ApiResponse;
 import com.library.manager.dto.response.LoanResponse;
 import com.library.manager.dto.response.MemberResponse;
 import com.library.manager.dto.response.PageResponse;
@@ -26,58 +27,52 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Controllers only translate HTTP to service calls: no rules, no repositories, no entities.
- */
 @RestController
 @RequestMapping("/api/v1/members")
 @RequiredArgsConstructor
 public class MemberController {
 
-    private final MemberService memberService; //member related operations
-    private final LoanService loanService;  //member loan history
+    private final MemberService memberService;
+    private final LoanService loanService;
 
-    @PostMapping //create member
-    public ResponseEntity<MemberResponse> create(@Valid @RequestBody CreateMemberRequest request) {
+    @PostMapping
+    public ResponseEntity<ApiResponse<MemberResponse>> create(@Valid @RequestBody CreateMemberRequest request) {
         MemberResponse created = memberService.create(request);
-        return ResponseEntity.created(LocationHeader.forId(created.id())).body(created);
+        return ResponseEntity.created(LocationHeader.forId(created.id()))
+                .body(ApiResponse.ok("Member created successfully", created));
     }
 
-    @GetMapping  //Get all member
-    public PageResponse<MemberResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
-        return memberService.getAll(pageable);
+    @GetMapping
+    public ApiResponse<PageResponse<MemberResponse>> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return ApiResponse.ok("Members fetched successfully", memberService.getAll(pageable));
     }
 
-    @GetMapping("/{id}")  //Get member by id
-    public MemberResponse getById(@PathVariable Long id) {
-        return memberService.getById(id);
+    @GetMapping("/{id}")
+    public ApiResponse<MemberResponse> getById(@PathVariable Long id) {
+        return ApiResponse.ok("Member fetched successfully", memberService.getById(id));
     }
 
-    @PutMapping("/{id}")  //Update member using put
-    public MemberResponse update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
-        return memberService.update(id, request);
+    @PutMapping("/{id}")
+    public ApiResponse<MemberResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
+        return ApiResponse.ok("Member updated successfully", memberService.update(id, request));
     }
 
-    @PatchMapping("/{id}")  //Partial update using patch
-    public MemberResponse patch(@PathVariable Long id, @Valid @RequestBody PatchMemberRequest request) {
-        return memberService.patch(id, request);
+    @PatchMapping("/{id}")
+    public ApiResponse<MemberResponse> patch(@PathVariable Long id, @Valid @RequestBody PatchMemberRequest request) {
+        return ApiResponse.ok("Member updated successfully", memberService.patch(id, request));
     }
 
-    @DeleteMapping("/{id}")  //delete member
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         memberService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * GET /api/v1/members/7/loans?status=ISSUED  -> books the member holds now
-     * GET /api/v1/members/7/loans                 -> full loan history
-     */
-    @GetMapping("/{id}/loans")  //get member loan history
-    public PageResponse<LoanResponse> getLoans(
+    @GetMapping("/{id}/loans")
+    public ApiResponse<PageResponse<LoanResponse>> getLoans(
             @PathVariable Long id,
             @RequestParam(required = false) LoanStatus status,
             @PageableDefault(size = 20, sort = "issueDate", direction = Sort.Direction.DESC) Pageable pageable) {
-        return loanService.getMemberLoans(id, status, pageable);
+        return ApiResponse.ok("Member loans fetched successfully", loanService.getMemberLoans(id, status, pageable));
     }
 }

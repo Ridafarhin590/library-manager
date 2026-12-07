@@ -20,3 +20,4 @@ CREATE TABLE members (
 
 -- The member list filters on is_deleted on every call.
 CREATE INDEX idx_members_is_deleted ON members (is_deleted);
+

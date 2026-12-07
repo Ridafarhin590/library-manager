@@ -15,7 +15,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     Page<Category> findAllByDeletedFalse(Pageable pageable);
 
     /** One query for all ids, instead of findById in a loop. */
-    List<Category> findAllByIdInAndDeletedFalse(Collection<Long> ids);
+    List<Category> findAllByIdInAndDeletedFalse(Collection<Long> ids);                       
+    
 }
 
 

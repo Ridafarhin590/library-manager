@@ -19,3 +19,4 @@ public record LoanProperties(
         @Min(1) int loanPeriodDays,
         @NotNull @DecimalMin("0.00") BigDecimal finePerDay) {
 }
+
