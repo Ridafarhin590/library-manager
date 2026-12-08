@@ -1,16 +1,3 @@
-<<<<<<< HEAD
-# Library Manager
-
-Two separate apps in one repository:
-
-| Folder | What | Run |
-|---|---|---|
-| `backend/` | Spring Boot 3 REST API + PostgreSQL (Flyway) | `cd backend` then `.\mvnw spring-boot:run` (set `DB_PASSWORD` first) |
-| `frontend/` | Angular admin panel | `cd frontend` then `npm install`, `npm start` (sample data) or `npm run start:local` (real API on :8080) |
-
-The frontend calls the backend only through `/api`, which `frontend/proxy.conf.json` forwards to `http://localhost:8080`.
-=======
-
 # Library Management System
 
 A RESTful backend application developed using **Java 17, Spring Boot 3.3.5, Spring Data JPA, Hibernate, PostgreSQL, and Flyway**.
@@ -23,7 +10,27 @@ The Library Management System manages library members, books, categories, and bo
 
 The application provides APIs to register members, manage books, issue and return books, calculate late fines, and maintain loan history.
 
-## 2. Technology Stack
+## 2. Repository Layout
+
+The repository holds two separate apps:
+
+| Folder | What | Port |
+|---|---|---|
+| `backend/` | Spring Boot REST API + PostgreSQL (Flyway) | 8080 |
+| `frontend/` | Angular admin panel | 4200 |
+
+```text
+library-manager/
+├── backend/      Spring Boot API
+├── frontend/     Angular admin panel
+├── .gitignore
+├── .gitattributes
+└── README.md
+```
+
+The frontend calls the backend only through `/api`, which `frontend/proxy.conf.json` forwards to `http://localhost:8080`.
+
+## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -39,7 +46,7 @@ The application provides APIs to register members, manage books, issue and retur
 | Lombok | Boilerplate reduction |
 
 
-## 3. Key Features
+## 4. Key Features
 
 ### Member Management
 - Create and view members.
@@ -70,7 +77,7 @@ The application provides APIs to register members, manage books, issue and retur
 - Calculate late-return fines.
 - Automatically update available book copies.
 
-## 4. Business Rules
+## 5. Business Rules
 
 All business rules are implemented in the **Service Layer**.
 
@@ -95,7 +102,7 @@ Fine = Late Days × ₹5
 
 `BigDecimal` is used for accurate monetary calculations.
 
-## 5. Application Architecture
+## 6. Application Architecture
 
 The project follows a layered architecture:
 
@@ -125,14 +132,13 @@ The project follows a layered architecture:
 
 Controllers contain no business logic, and entities are never returned directly from APIs.
 
-## 6. Project Structure
+## 7. Project Structure (backend/)
 
 ```text
 
 
-library-manager/
+backend/
 │
-├── .github/
 ├── .mvn/
 │
 ├── src/
@@ -239,8 +245,6 @@ library-manager/
 │                   └── LibraryManagerApplicationTests.java
 │
 ├── docker-compose.yml
-├── .gitattributes
-├── .gitignore
 ├── HELP.md
 ├── mvnw
 ├── mvnw.cmd
@@ -248,7 +252,7 @@ library-manager/
 
 ```
 
-## 7. Database Design
+## 8. Database Design
 
 Main database tables:
 
@@ -282,7 +286,7 @@ Relationships use LAZY fetching where appropriate.
 
 Database integrity is maintained through primary keys, foreign keys, unique constraints, check constraints, and indexes.
 
-## 8. REST API Endpoints
+## 9. REST API Endpoints
 
 Base URL: `/api/v1`
 
@@ -309,7 +313,7 @@ The following is the intended API design; confirm exact paths against the implem
 | GET | `/members/{memberId}/loans/active` | Active loans |
 | GET | `/members/{memberId}/loans` | Loan history |
 
-## 9. Validation and Exception Handling
+## 10. Validation and Exception Handling
 
 Uses Jakarta Bean Validation:
 
@@ -332,7 +336,7 @@ A central `@RestControllerAdvice` returns consistent JSON error responses.
 
 HTTP status codes: `200`, `201`, `204`, `400`, `404`, `409`, and `500`.
 
-## 10. Transactions and Performance
+## 11. Transactions and Performance
 
 - `@Transactional` on issue and return service methods.
 - Rollback if any operation fails.
@@ -342,7 +346,7 @@ HTTP status codes: `200`, `201`, `204`, `400`, `404`, `409`, and `500`.
 - Hibernate statistics and SQL logging for query analysis.
 - Explicit fetching and DTO mapping to avoid unexpected lazy loading.
 
-## 11. Database Migrations and Profiles
+## 12. Database Migrations and Profiles
 
 Flyway manages database schema changes through versioned SQL migration files.
 
@@ -366,7 +370,7 @@ Database passwords and credentials must come from environment variables or a sec
 
 If tests are intended to use H2, configure an H2 JDBC URL such as `jdbc:h2:mem:library_test;MODE=PostgreSQL`. H2 compatibility mode is not a complete substitute for PostgreSQL integration testing.
 
-## 12. Logging and Testing
+## 13. Logging and Testing
 
 **Logging:** SLF4J with DEBUG, INFO, WARN, and ERROR levels. No `System.out.println`, passwords, or tokens in logs.
 
@@ -387,7 +391,7 @@ Run tests:
 mvn test
 ```
 
-## 13. Getting Started
+## 14. Getting Started
 
 ### Prerequisites
 - JDK 17
@@ -421,14 +425,31 @@ $env:DB_PASSWORD="your-local-password"
 
 Use the exact variable names configured in your active profile.
 
-### Build and run
+### Build and run the backend
 
-```bash
-mvn clean package
-mvn spring-boot:run
+```powershell
+cd backend
+$env:DB_PASSWORD="your-local-password"
+.\mvnw spring-boot:run
 ```
 
-Application URL:
+### Run the frontend (Angular admin panel)
+
+```powershell
+cd frontend
+npm install
+ng serve                          # sample data, no backend → http://localhost:4200
+ng serve --configuration local    # real API on :8080 through the proxy → http://localhost:4200
+```
+
+| Command | Mode | Backend needed |
+|---|---|---|
+| `ng serve` (`npm start`) | memory: in-memory services, sample data | No |
+| `ng serve --configuration local` (`npm run start:local`) | http: real API through the proxy | Yes, on localhost:8080 |
+
+Frontend checks: `npm test`, `npm run lint`, `npm run build`.
+
+Backend URL:
 
 ```text
 http://localhost:8080
@@ -444,7 +465,7 @@ mvn package
 mvn spring-boot:run
 ```
 
-## 14. Git Workflow
+## 15. Git Workflow
 
 The project follows feature-based development with separate branches and pull requests.
 
@@ -472,7 +493,7 @@ git push -u origin feature/member-management
 
 Create one pull request per feature and request code review.
 
-## 15. Project Outcomes
+## 16. Project Outcomes
 
 This project demonstrates practical knowledge of:
 
@@ -496,7 +517,3 @@ This project demonstrates practical knowledge of:
 **Database:** PostgreSQL  
 **Build Tool:** Maven  
 **Architecture:** Controller → Service → Repository
-
-
-
->>>>>>> origin/main
