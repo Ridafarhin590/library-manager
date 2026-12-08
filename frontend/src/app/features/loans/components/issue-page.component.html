@@ -1,0 +1,120 @@
+<div class="page-head">
+  <div>
+    <h2>Issue a book</h2>
+    <p>Pick a member and a book on the shelf. The book is due back in 14 days.</p>
+  </div>
+  <a class="btn" routerLink="return">📥 Return a book instead</a>
+</div>
+
+<div class="pickers">
+  <section class="card flush">
+    <div class="card-head">
+      <h3><span class="step">1</span>Member</h3>
+    </div>
+    <div class="toolbar">
+      <input #memberBox type="search" placeholder="🔍  Name, email or phone" (input)="store.memberSearch.search(memberBox.value)" />
+    </div>
+    @let members = store.memberList();
+    @switch (members.status) {
+      @case ('loading') {
+        <p class="loading">Loading...</p>
+      }
+      @case ('failed') {
+        <lms-load-failed [error]="members.error" (retry)="store.memberSearch.retry()" />
+      }
+      @case ('ready') {
+        <table>
+          @for (m of members.value.rows; track m.id) {
+            <tr [class.picked]="store.member()?.id === m.id">
+              <td>
+                <strong>{{ m.name }}</strong><br />
+                <span class="muted">{{ m.phone }}</span>
+              </td>
+              <td><span class="badge cap" [class]="m.status">{{ m.status }}</span></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="small" [class.primary]="store.member()?.id === m.id" (click)="store.pickMember(m)">
+                    {{ store.member()?.id === m.id ? '✓ Picked' : 'Pick' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="empty">No members found</td></tr>
+          }
+        </table>
+        <lms-pager [page]="members.value" (goTo)="store.memberSearch.goTo($event)" />
+      }
+    }
+  </section>
+
+  <section class="card flush">
+    <div class="card-head">
+      <h3><span class="step">2</span>Book (on the shelf)</h3>
+    </div>
+    <div class="toolbar">
+      <input #bookBox type="search" placeholder="🔍  Title or author" (input)="store.bookSearch.search(bookBox.value)" />
+    </div>
+    @let books = store.bookList();
+    @switch (books.status) {
+      @case ('loading') {
+        <p class="loading">Loading...</p>
+      }
+      @case ('failed') {
+        <lms-load-failed [error]="books.error" (retry)="store.bookSearch.retry()" />
+      }
+      @case ('ready') {
+        <table>
+          @for (b of books.value.rows; track b.id) {
+            <tr [class.picked]="store.book()?.id === b.id">
+              <td>
+                <strong>{{ b.title }}</strong><br />
+                <span class="muted">{{ b.author }}</span>
+              </td>
+              <td><span class="badge" [class.low]="b.available === 1" [class.active]="b.available > 1">{{ b.available }} left</span></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="small" [class.primary]="store.book()?.id === b.id" (click)="store.pickBook(b)">
+                    {{ store.book()?.id === b.id ? '✓ Picked' : 'Pick' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td class="empty">No books on the shelf</td></tr>
+          }
+        </table>
+        <lms-pager [page]="books.value" (goTo)="store.bookSearch.goTo($event)" />
+      }
+    }
+  </section>
+</div>
+
+<div class="card summary">
+  <div>
+    <h3 style="margin: 0 0 0.75rem"><span class="step">3</span>Issue</h3>
+    <dl>
+      <div>
+        <dt>Member</dt>
+        <dd>{{ store.member()?.name ?? 'Not picked' }}</dd>
+      </div>
+      <div>
+        <dt>Book</dt>
+        <dd>{{ store.book()?.title ?? 'Not picked' }}</dd>
+      </div>
+    </dl>
+  </div>
+  <button type="button" class="primary" [disabled]="!store.ready() || store.saving()" (click)="store.issue()">
+    {{ store.saving() ? 'Issuing...' : '📤 Issue book' }}
+  </button>
+</div>
+
+@if (store.error(); as error) {
+  <p class="error">{{ error }}</p>
+}
+@if (store.issued(); as loan) {
+  <p class="ok">
+    ✓ Issued "{{ loan.bookTitle }}" (loan #{{ loan.id }}). Due back on <b>{{ loan.due.toLocaleDateString() }}</b>.
+    <a [routerLink]="['/members', loan.memberId]">See the member's loans →</a>
+  </p>
+}

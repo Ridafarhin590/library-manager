@@ -1,0 +1,6 @@
+﻿{
+  "success": true,
+  "message": "Category created successfully",
+  "data": { "id": 5, "name": "Poetry" },
+  "timestamp": "2026-12-07T10:20:39.793358100Z"
+}

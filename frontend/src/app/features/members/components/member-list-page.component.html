@@ -1,0 +1,59 @@
+<div class="page-head">
+  <div>
+    <h2>Members</h2>
+    <p>People who can borrow books from the library.</p>
+  </div>
+  <a class="btn primary" routerLink="new">+ Add member</a>
+</div>
+
+@if (store.error(); as error) {
+  <p class="error">{{ error }}</p>
+}
+
+<div class="card flush">
+  <div class="toolbar">
+    <input #searchBox type="search" placeholder="🔍  Search by name, email or phone" (input)="store.list.search(searchBox.value)" />
+  </div>
+
+  @let state = store.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <p class="loading">Loading members...</p>
+    }
+    @case ('failed') {
+      <lms-load-failed [error]="state.error" (retry)="store.list.retry()" />
+    }
+    @case ('ready') {
+      <table>
+        <tr>
+          <th><button type="button" (click)="store.list.sortBy('id')">Id</button></th>
+          <th><button type="button" (click)="store.list.sortBy('name')">Name</button></th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th><button type="button" (click)="store.list.sortBy('createdAt')">Joined</button></th>
+          <th></th>
+        </tr>
+        @for (m of state.value.rows; track m.id) {
+          <tr>
+            <td class="num muted">#{{ m.id }}</td>
+            <td><a [routerLink]="[m.id]">{{ m.name }}</a></td>
+            <td>{{ m.email }}</td>
+            <td class="num">{{ m.phone }}</td>
+            <td><span class="badge cap" [class]="m.status">{{ m.status }}</span></td>
+            <td class="muted">{{ m.created.toLocaleDateString() }}</td>
+            <td>
+              <div class="actions">
+                <a class="btn small" [routerLink]="[m.id, 'edit']">Edit</a>
+                <button type="button" class="small danger" [disabled]="store.busy()" (click)="remove(m)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="empty">No members found</td></tr>
+        }
+      </table>
+      <lms-pager [page]="state.value" (goTo)="store.list.goTo($event)" />
+    }
+  }
+</div>

@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 400,
+  "error": "Bad Request",
+  "code": "VALIDATION_FAILED",
+  "message": "Request validation failed",
+  "path": "/api/v1/members",
+  "fieldErrors": [
+    { "field": "email", "message": "must be a well-formed email address" },
+    { "field": "phone", "message": "phone must be a 10 digit Indian mobile number" }
+  ]
+}

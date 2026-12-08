@@ -1,0 +1,8 @@
+﻿{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "LOAN_ALREADY_RETURNED",
+  "message": "Loan 8 was already returned on 2026-12-27",
+  "path": "/api/v1/loans/8/return"
+}

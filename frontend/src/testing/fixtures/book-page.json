@@ -1,0 +1,25 @@
+﻿{
+  "success": true,
+  "message": "Books fetched successfully",
+  "data": {
+    "content": [
+      {
+        "id": 5,
+        "title": "Clean Code",
+        "author": "Robert C. Martin",
+        "isbn": "9780132350884",
+        "totalCopies": 4,
+        "availableCopies": 3,
+        "categories": [{ "id": 3, "name": "Science" }],
+        "createdAt": "2026-12-05T23:34:32.318185Z",
+        "updatedAt": "2026-12-06T09:00:00.000000Z"
+      }
+    ],
+    "page": 0,
+    "size": 25,
+    "totalElements": 1,
+    "totalPages": 1,
+    "last": true
+  },
+  "timestamp": "2026-12-07T10:20:39.793358100Z"
+}

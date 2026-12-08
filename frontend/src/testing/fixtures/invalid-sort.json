@@ -1,0 +1,8 @@
+﻿{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 400,
+  "error": "Bad Request",
+  "code": "INVALID_SORT_FIELD",
+  "message": "Cannot sort by 'price'. Allowed fields: [author, availableCopies, createdAt, id, title]",
+  "path": "/api/v1/books"
+}

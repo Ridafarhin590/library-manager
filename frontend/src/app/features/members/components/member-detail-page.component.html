@@ -1,0 +1,101 @@
+<a class="back" routerLink="/members">← Back to members</a>
+
+@let member = store.member();
+@switch (member.status) {
+  @case ('loading') {
+    <p class="loading">Loading member...</p>
+  }
+  @case ('failed') {
+    <div class="card">
+      <lms-load-failed [error]="member.error" backLink="/members" (retry)="store.reload()" />
+    </div>
+  }
+  @case ('ready') {
+    @let m = member.value;
+    <div class="card">
+      <div class="page-head" style="margin: 0">
+        <div class="profile">
+          <span class="avatar">{{ m.name.charAt(0) }}</span>
+          <div>
+            <h2>{{ m.name }} <span class="badge cap" [class]="m.status">{{ m.status }}</span></h2>
+            <p>{{ m.email }} · {{ m.phone }}</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn" [routerLink]="['/members', m.id, 'edit']">Edit</a>
+          @if (m.status === 'active') {
+            <button type="button" [disabled]="store.saving()" (click)="store.setStatus(m, 'inactive')">Make inactive</button>
+            <a class="btn primary" routerLink="/loans" [queryParams]="{ member: m.id }">Issue a book</a>
+          } @else {
+            <button type="button" class="primary" [disabled]="store.saving()" (click)="store.setStatus(m, 'active')">Make active</button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (store.error(); as error) {
+      <p class="error">{{ error }}</p>
+    }
+    @if (store.returned(); as r) {
+      <p class="ok">
+        Returned "{{ r.bookTitle }}".
+        {{ r.fine > 0 ? 'Fine: Rs ' + r.fine : 'No fine.' }}
+      </p>
+    }
+
+    <div class="card flush">
+      <div class="card-head">
+        <h3>Loans</h3>
+        <div class="segmented">
+          <button type="button" [disabled]="store.loanStatus() === 'issued'" (click)="store.showLoans('issued')">Held now</button>
+          <button type="button" [disabled]="store.loanStatus() === null" (click)="store.showLoans(null)">Full history</button>
+        </div>
+      </div>
+
+      @let loans = store.loanList();
+      @switch (loans.status) {
+        @case ('loading') {
+          <p class="loading">Loading loans...</p>
+        }
+        @case ('failed') {
+          <lms-load-failed [error]="loans.error" backLink="/members" (retry)="store.reload()" />
+        }
+        @case ('ready') {
+          <table>
+            <tr>
+              <th>Loan</th>
+              <th>Book</th>
+              <th>Issued</th>
+              <th>Due</th>
+              <th>Returned</th>
+              <th>Fine</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+            @for (l of loans.value.rows; track l.id) {
+              <tr>
+                <td class="num muted">#{{ l.id }}</td>
+                <td>{{ l.bookTitle }}</td>
+                <td>{{ l.issued.toLocaleDateString() }}</td>
+                <td>{{ l.due.toLocaleDateString() }}</td>
+                <td>{{ l.returned ? l.returned.toLocaleDateString() : '—' }}</td>
+                <td class="num">{{ l.fine > 0 ? 'Rs ' + l.fine : '—' }}</td>
+                <td><span class="badge cap" [class]="l.status">{{ l.status }}</span></td>
+                <td>
+                  @if (l.status === 'issued') {
+                    <div class="actions">
+                      <button type="button" class="small primary" [disabled]="store.saving()" (click)="store.returnBook(l)">Return</button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8" class="empty">No loans</td></tr>
+            }
+          </table>
+          <lms-pager [page]="loans.value" (goTo)="store.loanPage.set($event)" />
+        }
+      }
+    </div>
+  }
+}

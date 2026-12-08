@@ -1,0 +1,112 @@
+<a class="back" routerLink="/books">← Back to books</a>
+<div class="page-head">
+  <div>
+    <h2>{{ store.editing() ? 'Edit book' : 'Add book' }}</h2>
+    @let current = store.state();
+    @if (current.status === 'ready') {
+      <p>{{ current.value.available }} of {{ current.value.total }} copies on the shelf.</p>
+    } @else {
+      <p>All copies of a new book start on the shelf.</p>
+    }
+  </div>
+</div>
+
+@let state = store.state();
+@if (store.editing() && state.status === 'failed') {
+  <div class="card">
+    <lms-load-failed [error]="state.error" backLink="/books" (retry)="store.reload()" />
+  </div>
+} @else if (store.editing() && state.status === 'loading') {
+  <p class="loading">Loading...</p>
+} @else {
+  <div class="card">
+    <form class="form" [formGroup]="form" (ngSubmit)="save()">
+      <label>
+        Title
+        <input formControlName="title" placeholder="Clean Code" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <span class="error">A title is required (at most 200 characters).</span>
+        }
+        @if (store.fieldErrors()['title']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      <label>
+        Author
+        <input formControlName="author" placeholder="Robert C. Martin" />
+        @if (form.controls.author.touched && form.controls.author.invalid) {
+          <span class="error">An author is required (at most 150 characters).</span>
+        }
+        @if (store.fieldErrors()['author']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      <label>
+        ISBN
+        <input formControlName="isbn" placeholder="9780132350884" />
+        @if (form.controls.isbn.touched && form.controls.isbn.invalid) {
+          <span class="error">10 characters (the last may be X) or 13 digits.</span>
+        }
+        @if (store.fieldErrors()['isbn']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      <label>
+        Total copies
+        <input formControlName="totalCopies" type="number" min="1" max="1000" />
+        @if (form.controls.totalCopies.touched && form.controls.totalCopies.invalid) {
+          <span class="error">From 1 to 1000.</span>
+        }
+        @if (store.fieldErrors()['totalCopies']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      <div class="form-foot">
+        <button type="submit" class="primary" [disabled]="store.saving()">{{ store.saving() ? 'Saving...' : 'Save book' }}</button>
+        <a class="btn" routerLink="/books">Cancel</a>
+        @if (store.error(); as error) {
+          <span class="error">{{ error }}</span>
+        }
+      </div>
+    </form>
+  </div>
+
+  @if (store.editing()) {
+    <div class="card">
+      <h3>Categories</h3>
+      @let cats = store.categories();
+      @switch (cats.status) {
+        @case ('loading') {
+          <p class="loading">Loading...</p>
+        }
+        @case ('failed') {
+          <lms-load-failed [error]="cats.error" backLink="/books" (retry)="store.reload()" />
+        }
+        @case ('ready') {
+          <div class="check-grid">
+            @for (c of cats.value.rows; track c.id) {
+              <label class="check">
+                <input #box type="checkbox" [checked]="picked().has(c.id)" (change)="toggle(c.id, box.checked)" />
+                {{ c.name }}
+              </label>
+            } @empty {
+              <p class="muted">No categories yet. Add them on the Categories page.</p>
+            }
+          </div>
+          <div class="inline-form">
+            <button type="button" class="primary" [disabled]="store.saving() || picked().size === 0" (click)="saveCategories()">
+              Save categories
+            </button>
+            @if (store.categoriesSaved()) {
+              <span class="ok">✓ Categories saved.</span>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+}

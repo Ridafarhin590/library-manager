@@ -1,0 +1,69 @@
+<a class="back" routerLink="/members">← Back to members</a>
+<div class="page-head">
+  <div>
+    <h2>{{ store.editing() ? 'Edit member' : 'Add member' }}</h2>
+    <p>{{ store.editing() ? 'Change the details and save.' : 'A new member starts as active.' }}</p>
+  </div>
+</div>
+
+<div class="card">
+  @let state = store.state();
+  @if (store.editing() && state.status === 'failed') {
+    <lms-load-failed [error]="state.error" backLink="/members" (retry)="store.retry()" />
+  } @else if (store.editing() && state.status === 'loading') {
+    <p class="loading">Loading...</p>
+  } @else {
+    <form class="form" [formGroup]="form" (ngSubmit)="save()">
+      <label>
+        Name
+        <input formControlName="name" placeholder="Rahul Sharma" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="error">Name is required (at most 100 characters).</span>
+        }
+        @if (store.fieldErrors()['name']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      <label>
+        Email
+        <input formControlName="email" type="email" placeholder="rahul@example.com" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="error">Enter a valid email.</span>
+        }
+        @if (store.fieldErrors()['email']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      <label>
+        Phone
+        <input formControlName="phone" placeholder="9876543210" />
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <span class="error">A 10 digit mobile number starting with 6, 7, 8 or 9.</span>
+        }
+        @if (store.fieldErrors()['phone']; as msg) {
+          <span class="error">{{ msg }}</span>
+        }
+      </label>
+
+      @if (store.editing()) {
+        <label>
+          Status
+          <select formControlName="status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+      }
+
+      <div class="form-foot">
+        <button type="submit" class="primary" [disabled]="store.saving()">{{ store.saving() ? 'Saving...' : 'Save member' }}</button>
+        <a class="btn" routerLink="/members">Cancel</a>
+        @if (store.error(); as error) {
+          <span class="error">{{ error }}</span>
+        }
+      </div>
+    </form>
+  }
+</div>

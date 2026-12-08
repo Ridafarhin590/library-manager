@@ -1,0 +1,51 @@
+<div class="page-head">
+  <div>
+    <h2>Categories</h2>
+    <p>Groups for books, like Fiction or History.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form class="inline-form" (submit)="$event.preventDefault(); add()">
+    <label>
+      New category
+      <input [formControl]="name" placeholder="Poetry" />
+    </label>
+    <button type="submit" class="primary" [disabled]="store.saving()">{{ store.saving() ? 'Adding...' : '+ Add' }}</button>
+  </form>
+  @if (name.touched && name.invalid) {
+    <span class="error">A name is required (at most 50 characters).</span>
+  }
+  @if (store.error(); as error) {
+    <span class="error">{{ error }}</span>
+  }
+</div>
+
+<div class="card flush">
+  @let state = store.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <p class="loading">Loading categories...</p>
+    }
+    @case ('failed') {
+      <lms-load-failed [error]="state.error" (retry)="store.list.retry()" />
+    }
+    @case ('ready') {
+      <table>
+        <tr>
+          <th style="width: 120px"><button type="button" (click)="store.list.sortBy('id')">Id</button></th>
+          <th><button type="button" (click)="store.list.sortBy('name')">Name</button></th>
+        </tr>
+        @for (c of state.value.rows; track c.id) {
+          <tr>
+            <td class="num muted">#{{ c.id }}</td>
+            <td><span class="badge">🏷️ {{ c.name }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="2" class="empty">No categories yet</td></tr>
+        }
+      </table>
+      <lms-pager [page]="state.value" (goTo)="store.list.goTo($event)" />
+    }
+  }
+</div>

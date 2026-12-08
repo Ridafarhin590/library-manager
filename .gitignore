@@ -1,5 +1,11 @@
-# Build
+# ---- backend (Spring Boot) ----
 target/
+HELP.md
+
+# ---- frontend (Angular) ----
+node_modules/
+dist/
+.angular/
 
 # IDE
 .idea/
@@ -15,3 +21,4 @@ target/
 # Secrets: real values live only in the environment
 .env
 *.log
+run-*.ps1

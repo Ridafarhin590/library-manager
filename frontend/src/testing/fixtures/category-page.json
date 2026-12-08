@@ -1,0 +1,16 @@
+﻿{
+  "success": true,
+  "message": "Categories fetched successfully",
+  "data": {
+    "content": [
+      { "id": 1, "name": "Fiction" },
+      { "id": 2, "name": "History" }
+    ],
+    "page": 0,
+    "size": 25,
+    "totalElements": 2,
+    "totalPages": 1,
+    "last": true
+  },
+  "timestamp": "2026-12-07T10:20:39.793358100Z"
+}

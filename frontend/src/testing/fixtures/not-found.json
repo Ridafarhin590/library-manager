@@ -1,0 +1,8 @@
+﻿{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 404,
+  "error": "Not Found",
+  "code": "RESOURCE_NOT_FOUND",
+  "message": "Member with id 999 was not found",
+  "path": "/api/v1/members/999"
+}

@@ -1,0 +1,17 @@
+﻿{
+  "success": true,
+  "message": "Book returned successfully",
+  "data": {
+    "id": 8,
+    "memberId": 7,
+    "bookId": 12,
+    "bookTitle": "Godaan",
+    "bookIsbn": "9780000000001",
+    "issueDate": "2026-12-07",
+    "dueDate": "2026-12-21",
+    "returnDate": "2026-12-27",
+    "fineAmount": 30.0,
+    "status": "RETURNED"
+  },
+  "timestamp": "2026-12-07T10:20:39.793358100Z"
+}

@@ -1,0 +1,8 @@
+﻿{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "DUPLICATE_EMAIL",
+  "message": "A member with this email already exists",
+  "path": "/api/v1/members"
+}

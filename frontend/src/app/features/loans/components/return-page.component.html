@@ -1,0 +1,66 @@
+<div class="page-head">
+  <div>
+    <h2>Return a book</h2>
+    <p>Find the loan by its number. A late return costs Rs 5 for every day after the due date.</p>
+  </div>
+  <a class="btn" routerLink="/loans">📤 Issue a book instead</a>
+</div>
+
+<div class="card">
+  <form class="inline-form" (submit)="$event.preventDefault(); find()">
+    <label>
+      Loan number
+      <input [formControl]="loanId" type="number" min="1" placeholder="e.g. 3" />
+    </label>
+    <button type="submit" class="primary">🔍 Find loan</button>
+  </form>
+  @if (loanId.touched && loanId.invalid) {
+    <span class="error">Enter a loan number.</span>
+  }
+</div>
+
+@if (store.searched()) {
+  @let loan = store.loan();
+  @switch (loan.status) {
+    @case ('loading') {
+      <p class="loading">Loading loan...</p>
+    }
+    @case ('failed') {
+      <div class="card">
+        <lms-load-failed [error]="loan.error" backLink="/loans/return" (retry)="store.retry()" />
+      </div>
+    }
+    @case ('ready') {
+      @let l = loan.value;
+      <div class="card flush">
+        <div class="card-head">
+          <h3>Loan #{{ l.id }}</h3>
+          <span class="badge cap" [class]="l.status">{{ l.status }}</span>
+        </div>
+        <table class="details">
+          <tr><th>Member</th><td><a [routerLink]="['/members', l.memberId]">Member #{{ l.memberId }}</a></td></tr>
+          <tr><th>Book</th><td>{{ l.bookTitle }} <span class="muted">({{ l.bookIsbn }})</span></td></tr>
+          <tr><th>Issued</th><td>{{ l.issued.toLocaleDateString() }}</td></tr>
+          <tr><th>Due</th><td>{{ l.due.toLocaleDateString() }}</td></tr>
+          <tr><th>Returned</th><td>{{ l.returned ? l.returned.toLocaleDateString() : 'Not yet' }}</td></tr>
+          <tr><th>Fine</th><td>{{ l.fine > 0 ? 'Rs ' + l.fine : '—' }}</td></tr>
+        </table>
+        @if (l.status === 'issued') {
+          <div class="card-head" style="border-top: 1px solid var(--border); border-bottom: 0">
+            <span class="muted">The fine, if any, is worked out when you return it.</span>
+            <button type="button" class="primary" [disabled]="store.saving()" (click)="store.returnBook(l)">
+              {{ store.saving() ? 'Returning...' : '📥 Return this book' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+}
+
+@if (store.error(); as error) {
+  <p class="error">{{ error }}</p>
+}
+@if (store.returned(); as r) {
+  <p class="ok">✓ Returned. {{ r.fine > 0 ? 'Fine: Rs ' + r.fine + ' (' + r.fine / 5 + ' days late).' : 'No fine.' }}</p>
+}

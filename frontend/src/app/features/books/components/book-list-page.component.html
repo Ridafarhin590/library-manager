@@ -1,0 +1,73 @@
+<div class="page-head">
+  <div>
+    <h2>Books</h2>
+    <p>Every title in the library and how many copies are on the shelf.</p>
+  </div>
+  <a class="btn primary" routerLink="new">+ Add book</a>
+</div>
+
+@if (store.error(); as error) {
+  <p class="error">{{ error }}</p>
+}
+
+<div class="card flush">
+  <div class="toolbar">
+    <input #searchBox type="search" placeholder="🔍  Search by title or author" (input)="store.list.search(searchBox.value)" />
+    <label class="check">
+      <input #onlyBox type="checkbox" [checked]="store.onlyAvailable()" (change)="store.showOnlyAvailable(onlyBox.checked)" />
+      Only books on the shelf
+    </label>
+  </div>
+
+  @let state = store.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <p class="loading">Loading books...</p>
+    }
+    @case ('failed') {
+      <lms-load-failed [error]="state.error" (retry)="store.list.retry()" />
+    }
+    @case ('ready') {
+      <table>
+        <tr>
+          <th><button type="button" (click)="store.list.sortBy('title')">Title</button></th>
+          <th><button type="button" (click)="store.list.sortBy('author')">Author</button></th>
+          <th>ISBN</th>
+          <th><button type="button" (click)="store.list.sortBy('availableCopies')">On shelf</button></th>
+          <th>Categories</th>
+          <th></th>
+        </tr>
+        @for (b of state.value.rows; track b.id) {
+          <tr>
+            <td><a [routerLink]="[b.id]">{{ b.title }}</a></td>
+            <td>{{ b.author }}</td>
+            <td class="num muted">{{ b.isbn }}</td>
+            <td>
+              <span class="badge" [class.none]="b.available === 0" [class.low]="b.available === 1" [class.active]="b.available > 1">
+                {{ b.available }} of {{ b.total }}
+              </span>
+            </td>
+            <td>
+              <span class="tags">
+                @for (c of b.categories; track c.id) {
+                  <span class="badge">{{ c.name }}</span>
+                } @empty {
+                  <span class="muted">—</span>
+                }
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <a class="btn small" [routerLink]="[b.id]">Edit</a>
+                <button type="button" class="small danger" [disabled]="store.busy()" (click)="remove(b)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">No books found</td></tr>
+        }
+      </table>
+      <lms-pager [page]="state.value" (goTo)="store.list.goTo($event)" />
+    }
+  }
+</div>

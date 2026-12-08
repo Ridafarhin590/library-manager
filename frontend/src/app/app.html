@@ -1,0 +1,49 @@
+<aside class="sidebar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">📚</span>
+    <div>
+      <strong>Library Manager</strong>
+      <small>Admin panel</small>
+    </div>
+  </div>
+
+  <nav>
+    <p class="nav-label">Library</p>
+    <a routerLink="/members" routerLinkActive="active">
+      <span class="icon" aria-hidden="true">👥</span> Members
+    </a>
+    <a routerLink="/books" routerLinkActive="active">
+      <span class="icon" aria-hidden="true">📖</span> Books
+    </a>
+    <a routerLink="/categories" routerLinkActive="active">
+      <span class="icon" aria-hidden="true">🏷️</span> Categories
+    </a>
+
+    <p class="nav-label">Loans</p>
+    <a routerLink="/loans" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <span class="icon" aria-hidden="true">📤</span> Issue a book
+    </a>
+    <a routerLink="/loans/return" routerLinkActive="active">
+      <span class="icon" aria-hidden="true">📥</span> Return a book
+    </a>
+  </nav>
+
+  <p class="mode" [class.live]="mode === 'http'">
+    <span class="dot"></span>
+    {{ mode === 'http' ? 'Live API (localhost:8080)' : 'Sample data (no backend)' }}
+  </p>
+</aside>
+
+<main>
+  <router-outlet />
+</main>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <p class="toast" [class.danger]="t.kind === 'danger'">
+      <span>{{ t.kind === 'danger' ? '⚠️' : '✅' }}</span>
+      <span class="toast-text">{{ t.text }}</span>
+      <button type="button" class="close" (click)="toast.close(t.id)" aria-label="Close">×</button>
+    </p>
+  }
+</div>

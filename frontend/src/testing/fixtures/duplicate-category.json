@@ -1,0 +1,8 @@
+﻿{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "DUPLICATE_CATEGORY",
+  "message": "Category 'Poetry' already exists",
+  "path": "/api/v1/categories"
+}

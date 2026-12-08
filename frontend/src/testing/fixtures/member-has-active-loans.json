@@ -1,0 +1,8 @@
+﻿{
+  "timestamp": "2026-12-07T10:30:00.000Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "MEMBER_HAS_ACTIVE_LOANS",
+  "message": "Member 1 still holds 2 book(s) and cannot be deleted",
+  "path": "/api/v1/members/1"
+}

@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "message": "Member fetched successfully",
+  "data": {
+    "id": 1,
+    "name": "Rahul Sharma",
+    "email": "rahul@example.com",
+    "phone": "9876543210",
+    "status": "ACTIVE",
+    "createdAt": "2026-12-05T23:34:32.318185Z",
+    "updatedAt": "2026-12-05T23:34:32.318185Z"
+  },
+  "timestamp": "2026-12-07T10:20:39.793358100Z"
+}
