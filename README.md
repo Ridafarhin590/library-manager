@@ -1,14 +1,15 @@
 # Library Management System
 
-A RESTful backend application developed using **Java 17, Spring Boot 3.3.5, Spring Data JPA, Hibernate, PostgreSQL, and Flyway**.
+A full-stack library management application: a RESTful backend built with **Java 17, Spring Boot 3.3.5, Spring Data JPA, Hibernate, PostgreSQL and Flyway**, and an **Angular admin panel** that uses the API.
 
-This project is developed as an internship assignment based on the requirements provided by **Senior Ayush Sir**. It demonstrates practical backend development, clean architecture, database management, business logic implementation, and software engineering best practices.
+This project is developed as an internship assignment based on the requirements provided by **Senior Ayush Sir**. It demonstrates practical backend and frontend development, clean architecture, database management, business logic implementation and software engineering best practices.
 
 ## 1. Project Overview
 
-The Library Management System manages library members, books, categories, and book borrowing operations.
+The Library Management System manages library members, books, categories and book borrowing.
 
-The application provides APIs to register members, manage books, issue and return books, calculate late fines, and maintain loan history.
+- The **backend** provides APIs to register members, manage books, issue and return books, calculate late fines and keep loan history.
+- The **frontend** is an admin panel where library staff do all of this from the browser.
 
 ## 2. Repository Layout
 
@@ -32,11 +33,13 @@ The frontend calls the backend only through `/api`, which `frontend/proxy.conf.j
 
 ## 3. Technology Stack
 
+### Backend
+
 | Technology | Purpose |
 |---|---|
 | Java 17 | Programming language |
 | Spring Boot 3.3.5 | Backend framework |
-| Maven | Build and dependency management |
+| Maven (wrapper) | Build and dependency management |
 | Spring Web | REST API development |
 | Spring Data JPA | Database operations |
 | Hibernate | ORM |
@@ -45,22 +48,34 @@ The frontend calls the backend only through `/api`, which `frontend/proxy.conf.j
 | Jakarta Validation | Input validation |
 | Lombok | Boilerplate reduction |
 
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| Angular 22 | Frontend framework (standalone components, zoneless, signals, OnPush) |
+| TypeScript (strict) | Programming language |
+| RxJS | HTTP streams, debounce, request cancelling |
+| Reactive Forms | Forms and validation |
+| Vitest | Unit tests |
+| angular-eslint | Linting |
 
 ## 4. Key Features
 
 ### Member Management
 - Create and view members.
-- Pagination for member listing.
+- Pagination and sorting for member listing.
+- Search by name, email or phone (`?q=`).
 - Retrieve member details by ID.
 - Full update using PUT.
 - Partial update using PATCH.
-- Soft delete members.
+- Soft delete members (blocked while the member still holds books).
 - Unique email validation.
 
 ### Book Management
-- Add, view, update, and delete books.
+- Add, view, update and delete books.
 - Pagination and sorting.
-- Search by title and author.
+- Search by title and author (`?q=`).
+- List only books with a copy on the shelf (`?available=true`).
 - Track total and available copies.
 - Assign multiple categories.
 - Unique ISBN validation.
@@ -73,13 +88,21 @@ The frontend calls the backend only through `/api`, which `frontend/proxy.conf.j
 ### Book Issue and Return
 - Issue books to eligible members.
 - Return issued books.
-- View active loans and loan history.
+- View books held now and the full loan history.
 - Calculate late-return fines.
 - Automatically update available book copies.
 
+### Admin Panel (frontend)
+- Pages for Members, Books, Categories, Issue a book and Return a book.
+- Two modes: sample data (no backend needed) or the real API.
+- Search waits 300 ms after typing and cancels older requests.
+- One request per Save click (no double submits).
+- Field errors shown under the input; business errors shown near the button.
+- Loading, failed (with "Try again") and empty states on every list.
+
 ## 5. Business Rules
 
-All business rules are implemented in the **Service Layer**.
+All business rules are implemented in the **Service Layer** (backend). The frontend's sample-data mode follows the same rules and error codes.
 
 | Rule | Description |
 |---|---|
@@ -91,6 +114,8 @@ All business rules are implemented in the **Service Layer**.
 | 6 | Issue decreases available copies; return increases them. |
 | 7 | Issue and return operations are transactional and roll back on failure. |
 | 8 | Member email and book ISBN must be unique. |
+| 9 | A member who still holds books cannot be deleted (`MEMBER_HAS_ACTIVE_LOANS`). |
+| 10 | A book with copies on loan cannot be deleted, and its total copies cannot drop below the copies on loan. |
 
 **Fine calculation:**
 
@@ -104,10 +129,10 @@ Fine = Late Days × ₹5
 
 ## 6. Application Architecture
 
-The project follows a layered architecture:
+### Backend
 
 ```text
-        Client / Postman
+        Client / Admin Panel / Postman
                |
                v
        Controller Layer
@@ -132,127 +157,175 @@ The project follows a layered architecture:
 
 Controllers contain no business logic, and entities are never returned directly from APIs.
 
-## 7. Project Structure (backend/)
+### Frontend
 
 ```text
+Page (component)  →  Store  →  Service token  →  Http service / InMemory service  →  Map + DTO
+                                                        |
+                                              interceptors (request id, errors)
+                                                        |
+                                              proxy /api → localhost:8080
+```
 
+- **Page:** shows data and passes clicks to the store.
+- **Store:** page state in signals (loading, search, sort, page, save, errors).
+- **Service token:** picks the Http or InMemory service from the app mode.
+- **Http service:** the only place that knows URLs and DTOs.
+- **InMemory service:** the same methods and rules on sample data.
+- **Map:** converts backend JSON to view models (dates, enums, trimmed text).
 
+## 7. API Response Format
+
+Every successful response is wrapped in `ApiResponse<T>`:
+
+```json
+{
+  "success": true,
+  "message": "Member fetched successfully",
+  "data": { "id": 1, "name": "Rahul Sharma" },
+  "timestamp": "2026-12-08T10:20:39.793Z"
+}
+```
+
+Errors use `ApiError`:
+
+```json
+{
+  "timestamp": "2026-12-08T10:30:00.000Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "LOAN_LIMIT_REACHED",
+  "message": "Member 1 already holds 3 books",
+  "path": "/api/v1/loans"
+}
+```
+
+`DELETE` requests return `204 No Content` with no body.
+
+## 8. Project Structure
+
+### backend/
+
+```text
 backend/
-│
 ├── .mvn/
-│
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── com/
-│   │   │       └── library/
-│   │   │           └── manager/
-│   │   │               │
-│   │   │               ├── LibraryManagerApplication.java
-│   │   │               │
-│   │   │               ├── config/
-│   │   │               │   ├── ClockConfig.java
-│   │   │               │   ├── JpaAuditingConfig.java
-│   │   │               │   └── LoanProperties.java
-│   │   │               │
-│   │   │               ├── controller/
-│   │   │               │   ├── BookController.java
-│   │   │               │   ├── CategoryController.java
-│   │   │               │   ├── LoanController.java
-│   │   │               │   ├── LocationHeader.java
-│   │   │               │   └── MemberController.java
-│   │   │               │
-│   │   │               ├── dto/
-│   │   │               │   ├── request/
-│   │   │               │   │   ├── AssignCategoriesRequest.java
-│   │   │               │   │   ├── BookRequest.java
-│   │   │               │   │   ├── CategoryRequest.java
-│   │   │               │   │   ├── CreateMemberRequest.java
-│   │   │               │   │   ├── IssueBookRequest.java
-│   │   │               │   │   ├── PatchMemberRequest.java
-│   │   │               │   │   └── UpdateMemberRequest.java
-│   │   │               │   │
-│   │   │               │   └── response/
-│   │   │               │       ├── BookResponse.java
-│   │   │               │       ├── CategoryResponse.java
-│   │   │               │       ├── LoanResponse.java
-│   │   │               │       ├── MemberResponse.java
-│   │   │               │       ├── PageResponse.java
-│   │   │               │       └── ValidationPatterns.java
-│   │   │               │
-│   │   │               ├── entity/
-│   │   │               │   ├── BaseEntity.java
-│   │   │               │   ├── Book.java
-│   │   │               │   ├── Category.java
-│   │   │               │   ├── Loan.java
-│   │   │               │   ├── LoanStatus.java
-│   │   │               │   ├── Member.java
-│   │   │               │   └── MemberStatus.java
-│   │   │               │
-│   │   │               ├── exception/
-│   │   │               │   ├── ApiError.java
-│   │   │               │   ├── ApiException.java
-│   │   │               │   ├── BusinessRuleException.java
-│   │   │               │   ├── DuplicateResourceException.java
-│   │   │               │   ├── ErrorCode.java
-│   │   │               │   ├── GlobalExceptionHandler.java
-│   │   │               │   ├── InvalidRequestException.java
-│   │   │               │   └── ResourceNotFoundException.java
-│   │   │               │
-│   │   │               ├── mapper/
-│   │   │               │   ├── BookMapper.java
-│   │   │               │   ├── CategoryMapper.java
-│   │   │               │   ├── LoanMapper.java
-│   │   │               │   └── MemberMapper.java
-│   │   │               │
-│   │   │               ├── repository/
-│   │   │               │   ├── BookRepository.java
-│   │   │               │   ├── CategoryRepository.java
-│   │   │               │   ├── LoanRepository.java
-│   │   │               │   └── MemberRepository.java
-│   │   │               │
-│   │   │               ├── service/
-│   │   │               │   ├── BookService.java
-│   │   │               │   ├── CategoryService.java
-│   │   │               │   ├── FineCalculator.java
-│   │   │               │   ├── LoanService.java
-│   │   │               │   └── MemberService.java
-│   │   │               │
-│   │   │               ├── support/
-│   │   │               │   └── MutableClock.java
-│   │   │               │
-│   │   │               └── util/
-│   │   │                   └── SortGuard.java
-│   │   │
+│   │   ├── java/com/library/manager/
+│   │   │   ├── LibraryManagerApplication.java
+│   │   │   ├── config/
+│   │   │   │   ├── ClockConfig.java
+│   │   │   │   ├── JpaAuditingConfig.java
+│   │   │   │   ├── LoanProperties.java
+│   │   │   │   └── RequestIdFilter.java
+│   │   │   ├── controller/
+│   │   │   │   ├── BookController.java
+│   │   │   │   ├── CategoryController.java
+│   │   │   │   ├── LoanController.java
+│   │   │   │   ├── LocationHeader.java
+│   │   │   │   └── MemberController.java
+│   │   │   ├── dto/
+│   │   │   │   ├── ValidationPatterns.java
+│   │   │   │   ├── request/
+│   │   │   │   │   ├── AssignCategoriesRequest.java
+│   │   │   │   │   ├── BookRequest.java
+│   │   │   │   │   ├── CategoryRequest.java
+│   │   │   │   │   ├── CreateMemberRequest.java
+│   │   │   │   │   ├── IssueBookRequest.java
+│   │   │   │   │   ├── PatchMemberRequest.java
+│   │   │   │   │   └── UpdateMemberRequest.java
+│   │   │   │   └── response/
+│   │   │   │       ├── ApiResponse.java
+│   │   │   │       ├── BookResponse.java
+│   │   │   │       ├── CategoryResponse.java
+│   │   │   │       ├── LoanResponse.java
+│   │   │   │       ├── MemberResponse.java
+│   │   │   │       └── PageResponse.java
+│   │   │   ├── entity/
+│   │   │   │   ├── BaseEntity.java
+│   │   │   │   ├── Book.java
+│   │   │   │   ├── Category.java
+│   │   │   │   ├── Loan.java
+│   │   │   │   ├── LoanStatus.java
+│   │   │   │   ├── Member.java
+│   │   │   │   └── MemberStatus.java
+│   │   │   ├── exception/
+│   │   │   │   ├── ApiError.java
+│   │   │   │   ├── ApiException.java
+│   │   │   │   ├── BusinessRuleException.java
+│   │   │   │   ├── DuplicateResourceException.java
+│   │   │   │   ├── ErrorCode.java
+│   │   │   │   ├── GlobalExceptionHandler.java
+│   │   │   │   ├── InvalidRequestException.java
+│   │   │   │   └── ResourceNotFoundException.java
+│   │   │   ├── mapper/
+│   │   │   │   ├── BookMapper.java
+│   │   │   │   ├── CategoryMapper.java
+│   │   │   │   ├── LoanMapper.java
+│   │   │   │   └── MemberMapper.java
+│   │   │   ├── repository/
+│   │   │   │   ├── BookRepository.java
+│   │   │   │   ├── CategoryRepository.java
+│   │   │   │   ├── LoanRepository.java
+│   │   │   │   └── MemberRepository.java
+│   │   │   ├── service/
+│   │   │   │   ├── BookService.java
+│   │   │   │   ├── CategoryService.java
+│   │   │   │   ├── FineCalculator.java
+│   │   │   │   ├── LoanService.java
+│   │   │   │   └── MemberService.java
+│   │   │   ├── support/
+│   │   │   │   └── MutableClock.java
+│   │   │   └── util/
+│   │   │       └── SortGuard.java
 │   │   └── resources/
-│   │       ├── db/
-│   │       │   └── migration/
-│   │       │       ├── V1__create_members.sql
-│   │       │       ├── V2__create_books_and_categories.sql
-│   │       │       └── V3__create_loans.sql
-│   │       │
-│   │       ├── static/
-│   │       ├── templates/
+│   │       ├── db/migration/
+│   │       │   ├── V1__create_members.sql
+│   │       │   ├── V2__create_books_and_categories.sql
+│   │       │   └── V3__create_loans.sql
 │   │       ├── application.yml
 │   │       ├── application-dev.yml
 │   │       ├── application-prod.yml
 │   │       └── application-test.yml
-│   │
-│   └── test/
-│       └── java/
-│           └── com/library/manager/
-│               └── support/
-│                   └── LibraryManagerApplicationTests.java
-│
-├── docker-compose.yml
-├── HELP.md
+│   └── test/java/com/library/manager/
+│       └── LibraryManagerApplicationTests.java
 ├── mvnw
 ├── mvnw.cmd
 └── pom.xml
-
 ```
 
-## 8. Database Design
+### frontend/
+
+```text
+frontend/
+├── angular.json               build/serve settings ("local" = real API + proxy)
+├── proxy.conf.json            /api → http://localhost:8080
+├── package.json               npm start, npm run start:local, test, lint, build
+└── src/
+    ├── main.ts
+    ├── styles.scss            design system (colours, buttons, tables, cards)
+    ├── environments/          environment.ts (memory), environment.local.ts (http)
+    ├── testing/               test helpers + fixtures/*.json (fake API answers)
+    └── app/
+        ├── app.config.ts      router, HttpClient, interceptors, mode
+        ├── app.routes.ts      lazy routes for each feature
+        ├── app.ts / app.html  sidebar layout + toasts
+        ├── dto/               backend JSON shapes
+        ├── core/
+        │   ├── services/      paging, dates, api-error, load, list-controls, save-runner, toast
+        │   ├── interceptors/  request-id, error
+        │   ├── components/    load-failed, pager
+        │   └── seed/          library-world (sample data), memory-tools
+        └── features/
+            ├── members/       list, form, detail pages + stores + services
+            ├── books/         list, form pages + stores + services
+            ├── categories/    page + store + services
+            └── loans/         issue, return pages + stores + services
+```
+
+Each feature folder has the same layout: `components/` (pages), `services/` (store, service token, Http service, InMemory service, map, tests) and a `*.routes.ts` file.
+
+## 9. Database Design
 
 Main database tables:
 
@@ -284,36 +357,35 @@ Shared audit fields:
 
 Relationships use LAZY fetching where appropriate.
 
-Database integrity is maintained through primary keys, foreign keys, unique constraints, check constraints, and indexes.
+Database integrity is maintained through primary keys, foreign keys, unique constraints, check constraints and indexes.
 
-## 9. REST API Endpoints
+## 10. REST API Endpoints
 
 Base URL: `/api/v1`
-
-The following is the intended API design; confirm exact paths against the implemented controllers.
 
 | Method | Endpoint | Operation |
 |---|---|---|
 | POST | `/members` | Create member |
-| GET | `/members` | List members |
+| GET | `/members?q=&page=&size=&sort=` | List / search members |
 | GET | `/members/{id}` | Get member |
 | PUT | `/members/{id}` | Full update |
 | PATCH | `/members/{id}` | Partial update |
-| DELETE | `/members/{id}` | Soft delete |
+| DELETE | `/members/{id}` | Soft delete (409 if the member holds books) |
+| GET | `/members/{id}/loans?status=ISSUED` | Books held now |
+| GET | `/members/{id}/loans` | Full loan history |
 | POST | `/books` | Create book |
-| GET | `/books` | List/search books |
+| GET | `/books?q=&available=&page=&size=&sort=` | List / search books |
 | GET | `/books/{id}` | Get book |
 | PUT | `/books/{id}` | Update book |
-| DELETE | `/books/{id}` | Soft delete |
+| DELETE | `/books/{id}` | Soft delete (409 if copies are on loan) |
 | PUT | `/books/{id}/categories` | Assign categories |
 | POST | `/categories` | Create category |
 | GET | `/categories` | List categories |
 | POST | `/loans` | Issue book |
 | POST | `/loans/{id}/return` | Return book |
-| GET | `/members/{memberId}/loans/active` | Active loans |
-| GET | `/members/{memberId}/loans` | Loan history |
+| GET | `/loans/{id}` | Get loan |
 
-## 10. Validation and Exception Handling
+## 11. Validation and Exception Handling
 
 Uses Jakarta Bean Validation:
 
@@ -332,21 +404,23 @@ Custom exceptions include:
 - `BusinessRuleException`
 - `InvalidRequestException`
 
-A central `@RestControllerAdvice` returns consistent JSON error responses.
+A central `@RestControllerAdvice` returns consistent JSON error responses, each with a machine-readable `code` (for example `DUPLICATE_EMAIL`, `LOAN_LIMIT_REACHED`, `NO_COPIES_AVAILABLE`, `INVALID_SORT_FIELD`).
 
-HTTP status codes: `200`, `201`, `204`, `400`, `404`, `409`, and `500`.
+HTTP status codes: `200`, `201`, `204`, `400`, `404`, `409` and `500`.
 
-## 11. Transactions and Performance
+Every request carries an `X-Request-Id` header (added by the frontend, read by `RequestIdFilter`), so one call can be traced in the logs.
+
+## 12. Transactions and Performance
 
 - `@Transactional` on issue and return service methods.
 - Rollback if any operation fails.
-- Locking/versioning to protect concurrent inventory updates.
-- Pagination and sorting to prevent large responses.
-- `@EntityGraph` and `@BatchSize` to address N+1 queries.
+- Row locking (`PESSIMISTIC_WRITE`) and versioning to protect concurrent inventory updates.
+- Pagination and sorting to prevent large responses; sort fields are checked by `SortGuard`.
+- `JOIN FETCH` queries (with a separate `countQuery` for paging) and `@BatchSize` to address N+1 queries.
 - Hibernate statistics and SQL logging for query analysis.
 - Explicit fetching and DTO mapping to avoid unexpected lazy loading.
 
-## 12. Database Migrations and Profiles
+## 13. Database Migrations and Profiles
 
 Flyway manages database schema changes through versioned SQL migration files.
 
@@ -370,11 +444,11 @@ Database passwords and credentials must come from environment variables or a sec
 
 If tests are intended to use H2, configure an H2 JDBC URL such as `jdbc:h2:mem:library_test;MODE=PostgreSQL`. H2 compatibility mode is not a complete substitute for PostgreSQL integration testing.
 
-## 13. Logging and Testing
+## 14. Logging and Testing
 
-**Logging:** SLF4J with DEBUG, INFO, WARN, and ERROR levels. No `System.out.println`, passwords, or tokens in logs.
+**Logging:** SLF4J with DEBUG, INFO, WARN and ERROR levels. No `System.out.println`, passwords, tokens or personal data (email, phone) in logs; logs carry ids only.
 
-**Testing coverage:**
+**Backend testing coverage:**
 - Member and book CRUD.
 - Validation and duplicate checks.
 - Loan limits and book availability.
@@ -385,18 +459,30 @@ If tests are intended to use H2, configure an H2 JDBC URL such as `jdbc:h2:mem:l
 - N+1 query regression.
 - Pagination and sorting.
 
+**Frontend testing coverage (Vitest, 84 tests):**
+- Http services: correct URL, method, params and body; responses mapped; errors turned into `ApiError`.
+- InMemory services: the same business rules and error codes as the backend.
+- Interceptors: error handling, `NETWORK` when the backend is down, request id.
+- Stores: search debounce and cancelling, sort resets to page 0, one POST per click.
+
 Run tests:
 
-```bash
-mvn test
+```powershell
+# backend
+cd backend
+.\mvnw test
+
+# frontend
+cd frontend
+npm test
 ```
 
-## 14. Getting Started
+## 15. Getting Started
 
 ### Prerequisites
 - JDK 17
-- Maven
 - PostgreSQL
+- Node.js (LTS) and npm
 - Git
 - Visual Studio Code
 
@@ -407,7 +493,7 @@ git clone https://github.com/Ridafarhin590/library-manager.git
 cd library-manager
 ```
 
-### Configure database
+### Configure the database
 
 Create the database:
 
@@ -415,17 +501,9 @@ Create the database:
 CREATE DATABASE library_dev;
 ```
 
-Set environment variables in PowerShell:
+`application-dev.yml` connects to `jdbc:postgresql://localhost:5432/library_dev` as `postgres`. The password is read only from the `DB_PASSWORD` environment variable.
 
-```powershell
-$env:DB_URL="jdbc:postgresql://localhost:5432/library_dev"
-$env:DB_USERNAME="postgres"
-$env:DB_PASSWORD="your-local-password"
-```
-
-Use the exact variable names configured in your active profile.
-
-### Build and run the backend
+### Run the backend
 
 ```powershell
 cd backend
@@ -433,7 +511,21 @@ $env:DB_PASSWORD="your-local-password"
 .\mvnw spring-boot:run
 ```
 
+Wait for `Started LibraryManagerApplication`. Backend URL: `http://localhost:8080`
+
+Useful commands (inside `backend/`):
+
+```powershell
+.\mvnw clean
+.\mvnw compile
+.\mvnw test
+.\mvnw package
+.\mvnw spring-boot:run
+```
+
 ### Run the frontend (Angular admin panel)
+
+In a second terminal:
 
 ```powershell
 cd frontend
@@ -447,25 +539,11 @@ ng serve --configuration local    # real API on :8080 through the proxy → http
 | `ng serve` (`npm start`) | memory: in-memory services, sample data | No |
 | `ng serve --configuration local` (`npm run start:local`) | http: real API through the proxy | Yes, on localhost:8080 |
 
+The sidebar shows which mode is running: 🟠 *Sample data (no backend)* or 🟢 *Live API (localhost:8080)*.
+
 Frontend checks: `npm test`, `npm run lint`, `npm run build`.
 
-Backend URL:
-
-```text
-http://localhost:8080
-```
-
-Useful commands:
-
-```bash
-mvn clean
-mvn compile
-mvn test
-mvn package
-mvn spring-boot:run
-```
-
-## 15. Git Workflow
+## 16. Git Workflow
 
 The project follows feature-based development with separate branches and pull requests.
 
@@ -476,6 +554,7 @@ feature/member-management
 feature/book-management
 feature/category-management
 feature/issue-return
+feature/admin-panel
 test/loan-service
 ```
 
@@ -491,9 +570,9 @@ git commit -m "feat: add member management APIs"
 git push -u origin feature/member-management
 ```
 
-Create one pull request per feature and request code review.
+Create one pull request per feature and request code review. Include the test, lint and build output in the pull request.
 
-## 16. Project Outcomes
+## 17. Project Outcomes
 
 This project demonstrates practical knowledge of:
 
@@ -505,6 +584,8 @@ This project demonstrates practical knowledge of:
 - Exception handling.
 - Transactions and concurrency.
 - Pagination and query optimization.
+- Angular (standalone components, signals, RxJS, reactive forms).
+- Frontend–backend API integration.
 - Unit and integration testing.
 - Git and GitHub collaboration.
 - Clean code and layered architecture.
@@ -512,8 +593,9 @@ This project demonstrates practical knowledge of:
 ---
 
 **Project:** Library Management System  
-**Assignment Brief:** Senior Ayush Sir
+**Assignment Brief:** Senior Ayush Sir  
 **Backend:** Java 17 + Spring Boot 3.3.5  
+**Frontend:** Angular 22 + TypeScript  
 **Database:** PostgreSQL  
-**Build Tool:** Maven  
-**Architecture:** Controller → Service → Repository
+**Build Tools:** Maven, Angular CLI  
+**Architecture:** Controller → Service → Repository (backend); Page → Store → Service → Map (frontend)
