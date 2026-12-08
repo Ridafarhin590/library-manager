@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
-    password: test123
+    password: ${DB_PASSWORD}
 
   jpa:
     # Flyway still builds the real schema here. Hibernate's column-type check is left to dev/prod, where it runs

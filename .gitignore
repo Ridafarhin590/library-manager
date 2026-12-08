@@ -22,3 +22,58 @@ dist/
 .env
 *.log
 run-*.ps1
+# =====================================================================
+# Library Manager: one repo, two apps (backend/ and frontend/)
+# frontend/.gitignore adds the Angular-specific rules on top of this.
+# =====================================================================
+
+# ---------------- Backend (Spring Boot / Maven) ----------------
+backend/target/
+target/
+!.mvn/wrapper/maven-wrapper.jar
+HELP.md
+
+# Local-only Spring config (put real values in env variables, never here)
+application-local.yml
+application-local.properties
+
+# ---------------- Frontend (Angular / Node) ----------------
+node_modules/
+dist/
+out-tsc/
+.angular/
+coverage/
+npm-debug.log*
+yarn-error.log*
+
+# ---------------- Secrets (never commit) ----------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+run-*.ps1
+
+# ---------------- IDE / editor ----------------
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.sts4-cache/
+.history/
+
+# ---------------- OS ----------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------- Logs ----------------
+*.log
+logs/
