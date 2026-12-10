@@ -1,3 +1,4 @@
+@if (session.session(); as user) {
 <aside class="sidebar">
   <div class="brand">
     <span class="logo" aria-hidden="true">📚</span>
@@ -28,11 +29,21 @@
     </a>
   </nav>
 
+  <div class="user">
+    <span class="user-avatar" aria-hidden="true">{{ user.username.charAt(0).toUpperCase() }}</span>
+    <div class="user-text">
+      <strong>{{ user.username }}</strong>
+      <small>{{ user.role === 'ADMIN' ? 'Admin' : 'Librarian' }}</small>
+    </div>
+    <button type="button" class="logout" (click)="session.logout()">Log out</button>
+  </div>
+
   <p class="mode" [class.live]="mode === 'http'">
     <span class="dot"></span>
     {{ mode === 'http' ? 'Live API (localhost:8080)' : 'Sample data (no backend)' }}
   </p>
 </aside>
+}
 
 <main>
   <router-outlet />

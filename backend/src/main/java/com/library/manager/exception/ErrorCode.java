@@ -14,6 +14,14 @@ public enum ErrorCode {
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST),
     INVALID_SORT_FIELD(HttpStatus.BAD_REQUEST),
 
+    // 401: not logged in, wrong password, or a bad / expired token
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED),
+    BAD_CREDENTIALS(HttpStatus.UNAUTHORIZED),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED),
+
+    // 403: logged in, but this role may not do this
+    FORBIDDEN(HttpStatus.FORBIDDEN),
+
     // 404
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND),
 

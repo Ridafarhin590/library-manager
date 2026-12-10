@@ -18,7 +18,7 @@ spring:
         jdbc:
           time_zone: UTC
         # No global default_batch_fetch_size on purpose: it would quietly hide N+1 problems.
-        # Each fix is explicit where it is needed (@EntityGraph on loans, @BatchSize on Book.categories).
+        # Each fix is explicit where it is needed (JOIN FETCH on loans, @BatchSize on Book.categories).
 
   flyway:
     enabled: true
@@ -44,13 +44,29 @@ server:
     include-stacktrace: never
     include-message: never
 
-
 library:
   zone-id: Asia/Kolkata
   loan:
     max-active-loans: 3     # rule 1
     loan-period-days: 14    # rule 5
     fine-per-day: "5.00"    # rule 5, in rupees (quoted: bound as an exact BigDecimal)
+
+  # NEW: JWT login
+  jwt:
+    # Never written here: set JWT_SECRET (at least 32 characters) before starting the app.
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    issuer: library-manager
+
+  # NEW: first login accounts, created at startup (see AdminUserSeeder)
+  admin:
+    # The ADMIN account is created only when ADMIN_PASSWORD is set.
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:}
+  librarian:
+    # The LIBRARIAN account is created only when LIBRARIAN_PASSWORD is set.
+    username: ${LIBRARIAN_USERNAME:librarian}
+    password: ${LIBRARIAN_PASSWORD:}
 
 logging:
   pattern:

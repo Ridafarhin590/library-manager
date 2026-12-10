@@ -5,21 +5,23 @@
   </div>
 </div>
 
-<div class="card">
-  <form class="inline-form" (submit)="$event.preventDefault(); add()">
-    <label>
-      New category
-      <input [formControl]="name" placeholder="Poetry" />
-    </label>
-    <button type="submit" class="primary" [disabled]="store.saving()">{{ store.saving() ? 'Adding...' : '+ Add' }}</button>
-  </form>
-  @if (name.touched && name.invalid) {
-    <span class="error">A name is required (at most 50 characters).</span>
-  }
-  @if (store.error(); as error) {
-    <span class="error">{{ error }}</span>
-  }
-</div>
+@if (session.isAdmin()) {
+  <div class="card">
+    <form class="inline-form" (submit)="$event.preventDefault(); add()">
+      <label>
+        New category
+        <input [formControl]="name" placeholder="Poetry" />
+      </label>
+      <button type="submit" class="primary" [disabled]="store.saving()">{{ store.saving() ? 'Adding...' : '+ Add' }}</button>
+    </form>
+    @if (name.touched && name.invalid) {
+      <span class="error">A name is required (at most 50 characters).</span>
+    }
+    @if (store.error(); as error) {
+      <span class="error">{{ error }}</span>
+    }
+  </div>
+}
 
 <div class="card flush">
   @let state = store.state();

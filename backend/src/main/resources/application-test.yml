@@ -1,22 +1,22 @@
-# Automated tests: in-memory H2 in PostgreSQL mode, the same Flyway migrations as production.
-# No real password exists here; the in-memory database has none.
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: ${DB_PASSWORD}
+    username: Postgres
+    password: test123
 
   jpa:
-    # Flyway still builds the real schema here. Hibernate's column-type check is left to dev/prod, where it runs
-    # against real PostgreSQL types; H2 reports some types (timestamps with time zone) under different names.
     hibernate:
-      ddl-auto: none
-    properties:
-      hibernate:
-        # Lets tests count SQL statements (see NPlusOneTest).
-        generate_statistics: true
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+
+library:
+  jwt:
+    # Test-only key so the test can start without JWT_SECRET. Never used for real logins.
+    secret: ${JWT_SECRET:test-only-secret-key-not-for-real-use-123456}
 
 logging:
   level:
     com.library.manager: DEBUG
-    org.hibernate.stat: WARN
