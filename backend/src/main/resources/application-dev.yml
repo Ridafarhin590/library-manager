@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/library_dev
     username: postgres
-    password: ${DB_PASSWORD}
+    password: Rkdf2602
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -10,4 +10,4 @@ spring:
       ddl-auto: validate
 
   flyway:
-    enabled: true
+    enabled: true

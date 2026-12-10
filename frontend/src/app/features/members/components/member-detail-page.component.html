@@ -22,11 +22,15 @@
           </div>
         </div>
         <div class="actions">
-          <a class="btn" [routerLink]="['/members', m.id, 'edit']">Edit</a>
+          @if (session.isAdmin()) {
+            <a class="btn" [routerLink]="['/members', m.id, 'edit']">Edit</a>
+          }
           @if (m.status === 'active') {
-            <button type="button" [disabled]="store.saving()" (click)="store.setStatus(m, 'inactive')">Make inactive</button>
+            @if (session.isAdmin()) {
+              <button type="button" [disabled]="store.saving()" (click)="store.setStatus(m, 'inactive')">Make inactive</button>
+            }
             <a class="btn primary" routerLink="/loans" [queryParams]="{ member: m.id }">Issue a book</a>
-          } @else {
+          } @else if (session.isAdmin()) {
             <button type="button" class="primary" [disabled]="store.saving()" (click)="store.setStatus(m, 'active')">Make active</button>
           }
         </div>

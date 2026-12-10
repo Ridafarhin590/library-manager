@@ -3,7 +3,9 @@
     <h2>Books</h2>
     <p>Every title in the library and how many copies are on the shelf.</p>
   </div>
-  <a class="btn primary" routerLink="new">+ Add book</a>
+  @if (session.isAdmin()) {
+    <a class="btn primary" routerLink="new">+ Add book</a>
+  }
 </div>
 
 @if (store.error(); as error) {
@@ -39,7 +41,13 @@
         </tr>
         @for (b of state.value.rows; track b.id) {
           <tr>
-            <td><a [routerLink]="[b.id]">{{ b.title }}</a></td>
+            <td>
+              @if (session.isAdmin()) {
+                <a [routerLink]="[b.id]">{{ b.title }}</a>
+              } @else {
+                {{ b.title }}
+              }
+            </td>
             <td>{{ b.author }}</td>
             <td class="num muted">{{ b.isbn }}</td>
             <td>
@@ -57,10 +65,12 @@
               </span>
             </td>
             <td>
-              <div class="actions">
-                <a class="btn small" [routerLink]="[b.id]">Edit</a>
-                <button type="button" class="small danger" [disabled]="store.busy()" (click)="remove(b)">Delete</button>
-              </div>
+              @if (session.isAdmin()) {
+                <div class="actions">
+                  <a class="btn small" [routerLink]="[b.id]">Edit</a>
+                  <button type="button" class="small danger" [disabled]="store.busy()" (click)="remove(b)">Delete</button>
+                </div>
+              }
             </td>
           </tr>
         } @empty {

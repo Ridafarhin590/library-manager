@@ -1,0 +1,88 @@
+<div class="login-page">
+  <aside class="login-side" aria-hidden="true">
+    <div class="login-side-brand">
+      <span class="login-logo">📚</span>
+      <span>Library Manager</span>
+    </div>
+
+    <div class="login-side-text">
+      <h1>Run the whole library from one place.</h1>
+      <p>Members, books, categories and loans, with fines worked out for you.</p>
+      <ul>
+        <li><span>✓</span> Issue and return books in two clicks</li>
+        <li><span>✓</span> See who has which book, and what is late</li>
+        <li><span>✓</span> Admin and librarian roles</li>
+      </ul>
+    </div>
+
+    <p class="login-side-foot">Library Manager admin panel</p>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-box">
+      <div class="login-head">
+        <span class="login-logo small-only" aria-hidden="true">📚</span>
+        <h2>Welcome back</h2>
+        <p class="muted">Log in to continue to the admin panel.</p>
+      </div>
+
+      <form class="login-form" [formGroup]="form" (ngSubmit)="login()" novalidate>
+        <label>
+          Username
+          <input formControlName="username" autocomplete="username" placeholder="Enter your username" />
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <span class="error">Enter your username.</span>
+          }
+        </label>
+
+        <label>
+          Password
+          <span class="password-field">
+            <input
+              formControlName="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+            />
+            <button
+              type="button"
+              class="show-password"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              (click)="showPassword.set(!showPassword())"
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </span>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="error">Enter your password.</span>
+          }
+        </label>
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <button type="submit" class="primary login-submit" [disabled]="saving()">
+          {{ saving() ? 'Logging in...' : 'Log in' }}
+        </button>
+      </form>
+
+      @if (memoryMode) {
+        <div class="login-samples">
+          <p class="muted">Sample data mode. Click an account to fill the form:</p>
+          <div class="login-sample-list">
+            @for (a of samples; track a.username) {
+              <button type="button" class="login-sample" (click)="useSample(a)">
+                <span class="login-sample-avatar">{{ a.username.charAt(0) }}</span>
+                <span class="login-sample-text">
+                  <strong>{{ a.username }}</strong>
+                  <span class="muted">{{ a.role === 'ADMIN' ? 'Admin' : 'Librarian' }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </main>
+</div>

@@ -1,5 +1,6 @@
 /** Every endpoint path. No endpoint string is written anywhere else. */
 export const API_KEYS = {
+  AUTH: { LOGIN: '/v1/auth/login', ME: '/v1/auth/me' },
   MEMBERS: {
     LIST: '/v1/members',
     ONE: (id: number) => `/v1/members/${id}`,

@@ -3,7 +3,9 @@
     <h2>Members</h2>
     <p>People who can borrow books from the library.</p>
   </div>
-  <a class="btn primary" routerLink="new">+ Add member</a>
+  @if (session.isAdmin()) {
+    <a class="btn primary" routerLink="new">+ Add member</a>
+  }
 </div>
 
 @if (store.error(); as error) {
@@ -43,10 +45,12 @@
             <td><span class="badge cap" [class]="m.status">{{ m.status }}</span></td>
             <td class="muted">{{ m.created.toLocaleDateString() }}</td>
             <td>
-              <div class="actions">
-                <a class="btn small" [routerLink]="[m.id, 'edit']">Edit</a>
-                <button type="button" class="small danger" [disabled]="store.busy()" (click)="remove(m)">Delete</button>
-              </div>
+              @if (session.isAdmin()) {
+                <div class="actions">
+                  <a class="btn small" [routerLink]="[m.id, 'edit']">Edit</a>
+                  <button type="button" class="small danger" [disabled]="store.busy()" (click)="remove(m)">Delete</button>
+                </div>
+              }
             </td>
           </tr>
         } @empty {
