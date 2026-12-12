@@ -1,0 +1,24 @@
+# Build output: Docker builds its own jar
+target/
+
+# Local secrets: must NEVER go into the image
+run-*.ps1
+.jwt-secret
+.env
+*.env
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Not needed to build the app
+HELP.md
+*.md
+.git/
+.gitignore
+.mvn/
+mvnw
+mvnw.cmd

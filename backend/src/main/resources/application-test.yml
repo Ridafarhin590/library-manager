@@ -3,7 +3,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: Postgres
-    password: test123
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
