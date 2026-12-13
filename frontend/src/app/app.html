@@ -38,10 +38,12 @@
     <button type="button" class="logout" (click)="session.logout()">Log out</button>
   </div>
 
-  <p class="mode" [class.live]="mode === 'http'">
-    <span class="dot"></span>
-    {{ mode === 'http' ? 'Live API (localhost:8080)' : 'Sample data (no backend)' }}
-  </p>
+  @if (mode === 'memory') {
+    <p class="mode">
+      <span class="dot"></span>
+      Sample data (no backend)
+    </p>
+  }
 </aside>
 }
 
